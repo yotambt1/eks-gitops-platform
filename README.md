@@ -1,5 +1,9 @@
 # EKS GitOps Platform
 
+[![CI](https://github.com/yotambt1/eks-gitops-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/yotambt1/eks-gitops-platform/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+> **Status:** not deployed to a live AWS account. The infrastructure and manifests are validated in CI (`terraform validate`, `helm lint`, kubeconform), and the services run locally with `make up`.
+
 A production-style platform for running microservices on AWS EKS, deployed with GitOps.
 The two services (a small shop: **catalog** and **orders**) are deliberately simple; the point is the platform around them: infrastructure as code, a reusable Helm chart, ArgoCD, CI/CD with environment promotion, monitoring and runbooks.
 
