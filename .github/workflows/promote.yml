@@ -13,7 +13,7 @@ jobs:
   promote:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: copy
         run: |
           for svc in catalog orders; do
@@ -21,7 +21,7 @@ jobs:
             yq -i ".image.tag = \"$tag\"" gitops/values/prod/$svc.yaml
             echo "- $svc → \`$tag\`" >> /tmp/body.md
           done
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: promote/prod
           title: "deploy(prod): promote staging versions"
