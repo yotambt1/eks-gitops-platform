@@ -33,9 +33,9 @@ jobs:
         run: |
           mkdir -p rendered
           for f in gitops/values/*/*.yaml; do
-            env=$(basename $(dirname $f)); svc=$(basename $f .yaml)
-            helm lint charts/microservice -f $f
-            helm template $svc charts/microservice -f $f > rendered/$env-$svc.yaml
+            env=$(basename "$(dirname "$f")"); svc=$(basename "$f" .yaml)
+            helm lint charts/microservice -f "$f"
+            helm template "$svc" charts/microservice -f "$f" > "rendered/$env-$svc.yaml"
           done
       - name: Validate against Kubernetes schemas (incl. ArgoCD and Prometheus CRDs)
         run: |
