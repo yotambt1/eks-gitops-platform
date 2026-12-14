@@ -1,0 +1,6 @@
+nameOverride: catalog
+image:
+  repository: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/shop-catalog
+  tag: "0.1.0"   # promoted from staging by the "Promote to prod" workflow (PR)
+autoscaling: {enabled: true, minReplicas: 3, maxReplicas: 10, targetCPU: 65}
+serviceMonitor: {enabled: true}

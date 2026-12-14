@@ -1,0 +1,30 @@
+name: Promote to prod
+
+# Opens a PR that copies the image tags running in staging into prod.
+# Merging the PR is the approval; ArgoCD in the prod cluster does the rest.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: copy
+        run: |
+          for svc in catalog orders; do
+            tag=$(yq '.image.tag' gitops/values/staging/$svc.yaml)
+            yq -i ".image.tag = \"$tag\"" gitops/values/prod/$svc.yaml
+            echo "- $svc → \`$tag\`" >> /tmp/body.md
+          done
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: promote/prod
+          title: "deploy(prod): promote staging versions"
+          commit-message: "deploy(prod): promote staging versions"
+          body-path: /tmp/body.md
+          delete-branch: true

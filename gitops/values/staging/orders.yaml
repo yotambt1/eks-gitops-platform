@@ -1,0 +1,14 @@
+nameOverride: orders
+image:
+  repository: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/shop-orders
+  tag: "0.1.0"   # bumped automatically by CI on every merge to main
+replicas: 1
+pdb: {enabled: false}
+env:
+  CATALOG_URL: http://catalog
+serviceMonitor: {enabled: true}
+ingress:
+  enabled: true
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip

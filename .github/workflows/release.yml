@@ -1,0 +1,56 @@
+name: Release to staging
+
+# Merge to main -> build + push images to ECR -> commit the new tag into
+# gitops/values/staging -> ArgoCD sees the commit and rolls it out.
+# CI never talks to the cluster: git is the only way in.
+on:
+  push:
+    branches: [main]
+    paths: ["services/**"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+concurrency: release-staging
+
+jobs:
+  publish:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [catalog, orders]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: services/${{ matrix.service }}
+          push: true
+          build-args: APP_VERSION=${{ github.sha }}
+          tags: ${{ steps.ecr.outputs.registry }}/shop-${{ matrix.service }}:${{ github.sha }}
+
+  bump-staging:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the new tag into the staging values
+        run: |
+          for svc in catalog orders; do
+            yq -i ".image.tag = \"${GITHUB_SHA}\"" gitops/values/staging/$svc.yaml
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "deploy(staging): ${GITHUB_SHA::7}" || exit 0
+          git push

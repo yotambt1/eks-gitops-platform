@@ -1,0 +1,7 @@
+nameOverride: catalog
+image:
+  repository: 123456789012.dkr.ecr.eu-central-1.amazonaws.com/shop-catalog
+  tag: "0.1.0"   # bumped automatically by CI on every merge to main
+replicas: 1
+pdb: {enabled: false}
+serviceMonitor: {enabled: true}

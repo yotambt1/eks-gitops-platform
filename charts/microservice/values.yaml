@@ -1,0 +1,40 @@
+# Defaults; each service/environment overrides these in gitops/values/<env>/<service>.yaml
+nameOverride: ""
+
+image:
+  repository: ""
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 2
+port: 8000
+env: {}
+
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 256Mi}
+
+probes:
+  readinessPath: /readyz
+  livenessPath: /healthz
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPU: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+ingress:
+  enabled: false
+  className: alb
+  host: ""
+  path: /
+  annotations: {}
+
+serviceMonitor:
+  enabled: false
+  interval: 15s
